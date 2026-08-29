@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/broadsheet-2b2ece3b-c793-4bd2-9799-8a58525046c2/styles.css">
+<script src="_ds/broadsheet-2b2ece3b-c793-4bd2-9799-8a58525046c2/_ds_bundle.js"></script>
+<style>
+body { margin: 0; }
+.pt-cap { font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent); text-align: center; margin-top: 10px; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:var(--color-bg);padding:56px 40px 80px;display:flex;flex-direction:column;align-items:center;gap:56px">
+
+  <div style="max-width:640px;text-align:center;display:flex;flex-direction:column;gap:8px">
+    <h1 style="margin:0">PulseTicker</h1>
+    <p class="text-muted" style="margin:0">A real-time cryptocurrency tracker — dark-mode-first, with a fully supported light theme and Arabic RTL mirroring.</p>
+  </div>
+
+  <div style="display:flex;gap:40px;flex-wrap:wrap;justify-content:center;max-width:960px">
+    <div class="card" style="width:200px">
+      <div class="card-kicker">Color</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:#161514;flex:none"></span>Ground · #161514</div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:#232120;flex:none"></span>Surface · #232120</div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:#62c5ee;flex:none"></span>Rise (up) · #62c5ee</div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:4px;background:#ff90b1;flex:none"></span>Fall (down) · #ff90b1</div>
+      </div>
+    </div>
+    <div class="card" style="width:220px">
+      <div class="card-kicker">Type</div>
+      <div style="display:flex;flex-direction:column;gap:5px;font-size:12px">
+        <div>Display price — 38–40px / 600</div>
+        <div>Row price — 15px / 600, tabular</div>
+        <div>Section label — 11px / 600, upper</div>
+        <div>Body / UI — 14px / 400</div>
+        <div>Caption — 12px / 400, muted</div>
+      </div>
+    </div>
+    <div class="card" style="width:200px">
+      <div class="card-kicker">Spacing</div>
+      <div style="font-size:12px">4 · 8 · 12 · 16 · 20 · 24 · 32 · 40px grid</div>
+    </div>
+    <div class="card" style="width:220px">
+      <div class="card-kicker">Components</div>
+      <div style="font-size:12px">Price row · Status chip · Segmented control · Button · Input · Card · Empty state · Retry banner</div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:12px;color:var(--color-text);font-weight:600">Simulate network</span>
+      <div class="seg">
+        <label class="seg-opt"><input type="radio" name="netSel" value="live" checked="{{ netIsLive }}" onChange="{{ setNetwork }}"></input>Live</label>
+        <label class="seg-opt"><input type="radio" name="netSel" value="reconnecting" checked="{{ netIsReconnecting }}" onChange="{{ setNetwork }}"></input>Reconnecting</label>
+        <label class="seg-opt"><input type="radio" name="netSel" value="offline" checked="{{ netIsOffline }}" onChange="{{ setNetwork }}"></input>Offline</label>
+      </div>
+    </div>
+    <dc-import name="PulseTickerScreen" theme="{{ resolvedTheme }}" theme-pref="{{ themePref }}" lang="{{ lang }}" currency="{{ currency }}" screen-type="{{ screen }}" connection-status="{{ connectionStatus }}" selected-symbol="{{ selectedSymbol }}" coins="{{ coins }}" alerts="{{ alerts }}" on-select-coin="{{ onSelectCoin }}" on-back="{{ onBack }}" on-navigate="{{ onNavigate }}" on-save-alert="{{ onSaveAlert }}" on-delete-alert="{{ onDeleteAlert }}" on-retry="{{ onRetry }}" on-theme-change="{{ onThemeChange }}" on-currency-change="{{ onCurrencyChange }}" on-lang-change="{{ onLangChange }}" hint-size="402px,874px"></dc-import>
+    <div class="pt-cap">Interactive prototype — tap a coin, set an alert, switch tabs and Settings</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:20px;max-width:1100px">
+    <h4 style="margin:0">Light &amp; dark — ticker list and coin detail</h4>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center">
+      <div>
+        <dc-import name="PulseTickerScreen" theme="dark" lang="en" screen-type="list" connection-status="live" coins="{{ coins }}" interactive="{{ false }}" style="zoom:0.62" hint-size="250px,542px"></dc-import>
+        <div class="pt-cap">Ticker list — Dark</div>
+      </div>
+      <div>
+        <dc-import name="PulseTickerScreen" theme="light" lang="en" screen-type="list" connection-status="live" coins="{{ coins }}" interactive="{{ false }}" style="zoom:0.62" hint-size="250px,542px"></dc-import>
+        <div class="pt-cap">Ticker list — Light</div>
+      </div>
+      <div>
+        <dc-import name="PulseTickerScreen" theme="dark" lang="en" screen-type="detail" selected-symbol="BTC" coins="{{ coins }}" interactive="{{ false }}" style="zoom:0.62" hint-size="250px,542px"></dc-import>
+        <div class="pt-cap">Coin detail — Dark</div>
+      </div>
+      <div>
+        <dc-import name="PulseTickerScreen" theme="light" lang="en" screen-type="detail" selected-symbol="BTC" coins="{{ coins }}" interactive="{{ false }}" style="zoom:0.62" hint-size="250px,542px"></dc-import>
+        <div class="pt-cap">Coin detail — Light</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:20px">
+    <h4 style="margin:0">RTL — Arabic mirrored</h4>
+    <div>
+      <dc-import name="PulseTickerScreen" theme="dark" lang="ar" screen-type="list" connection-status="live" coins="{{ coins }}" interactive="{{ false }}" style="zoom:0.62" hint-size="250px,542px"></dc-import>
+      <div class="pt-cap">Ticker list — العربية (RTL)</div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:20px;max-width:1100px">
+    <h4 style="margin:0">Connection &amp; empty states</h4>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center">
+      <div>
+        <dc-import name="PulseTickerScreen" theme="dark" lang="en" screen-type="list" connection-status="reconnecting" coins="{{ coins }}" interactive="{{ false }}" style="zoom:0.62" hint-size="250px,542px"></dc-import>
+        <div class="pt-cap">Reconnecting</div>
+      </div>
+      <div>
+        <dc-import name="PulseTickerScreen" theme="dark" lang="en" screen-type="list" connection-status="offline" coins="{{ coins }}" interactive="{{ false }}" style="zoom:0.62" hint-size="250px,542px"></dc-import>
+        <div class="pt-cap">Offline — error state with Retry</div>
+      </div>
+      <div>
+        <dc-import name="PulseTickerScreen" theme="dark" lang="en" screen-type="alerts" alerts="{{ emptyAlertsList }}" coins="{{ coins }}" interactive="{{ false }}" style="zoom:0.62" hint-size="250px,542px"></dc-import>
+        <div class="pt-cap">Alerts — empty state</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+function genHistory(base) {
+  let v = base; const arr = [];
+  for (let i = 0; i < 20; i++) { v += (Math.random() - 0.5) * base * 0.01; arr.push(v); }
+  arr[arr.length - 1] = base;
+  return arr;
+}
+function makeCoin(symbol, name, price, change) {
+  const ref = price / (1 + change / 100);
+  return { symbol, name, price, change, ref, history: genHistory(price) };
+}
+function seedCoins() {
+  return [
+    makeCoin('BTC', 'Bitcoin', 108450.32, 2.14),
+    makeCoin('ETH', 'Ethereum', 4118.67, -1.32),
+    makeCoin('SOL', 'Solana', 214.91, 5.87),
+    makeCoin('BNB', 'BNB', 712.44, 0.41),
+    makeCoin('XRP', 'XRP', 2.347, -3.05),
+    makeCoin('ADA', 'Cardano', 0.684, 1.76),
+    makeCoin('DOGE', 'Dogecoin', 0.312, -0.92),
+    makeCoin('AVAX', 'Avalanche', 38.52, 4.23),
+  ];
+}
+
+class Component extends DCLogic {
+  state = {
+    themePref: 'dark', lang: 'en', currency: 'USD',
+    screen: 'list', selectedSymbol: 'BTC', connectionStatus: 'live',
+    coins: seedCoins(),
+    alerts: [
+      { id: 1, coin: 'BTC', direction: 'above', threshold: 120000 },
+      { id: 2, coin: 'ETH', direction: 'below', threshold: 3800 },
+    ],
+  };
+
+  componentDidMount() {
+    this._tick = setInterval(() => {
+      if (this.state.connectionStatus !== 'live') return;
+      this.setState(s => ({
+        coins: s.coins.map(c => {
+          const drift = (Math.random() - 0.5) * c.price * 0.003 - (c.price - c.ref) * 0.00003;
+          const price = Math.max(c.price + drift, c.ref * 0.5);
+          const history = [...c.history.slice(-29), price];
+          return { ...c, price, history, change: (price - c.ref) / c.ref * 100 };
+        }),
+      }));
+    }, 1400);
+  }
+  componentWillUnmount() { clearInterval(this._tick); }
+
+  renderVals() {
+    const s = this.state;
+    const resolvedTheme = s.themePref === 'system'
+      ? ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light')
+      : s.themePref;
+    return {
+      coins: s.coins, alerts: s.alerts, emptyAlertsList: [],
+      screen: s.screen, selectedSymbol: s.selectedSymbol, connectionStatus: s.connectionStatus,
+      currency: s.currency, lang: s.lang, themePref: s.themePref, resolvedTheme,
+      netIsLive: s.connectionStatus === 'live', netIsReconnecting: s.connectionStatus === 'reconnecting', netIsOffline: s.connectionStatus === 'offline',
+      setNetwork: (e) => this.setState({ connectionStatus: e.target.value }),
+      onSelectCoin: (sym) => this.setState({ selectedSymbol: sym, screen: 'detail' }),
+      onBack: () => this.setState({ screen: 'list' }),
+      onNavigate: (tab) => this.setState({ screen: tab }),
+      onSaveAlert: (obj) => this.setState(st => ({ alerts: [...st.alerts, { id: Date.now(), ...obj }] })),
+      onDeleteAlert: (id) => this.setState(st => ({ alerts: st.alerts.filter(a => a.id !== id) })),
+      onRetry: () => { this.setState({ connectionStatus: 'reconnecting' }); setTimeout(() => this.setState({ connectionStatus: 'live' }), 1500); },
+      onThemeChange: (pref) => this.setState({ themePref: pref }),
+      onCurrencyChange: (cur) => this.setState({ currency: cur }),
+      onLangChange: (l) => this.setState({ lang: l }),
+    };
+  }
+}
+</script>
+</body>
+</html>

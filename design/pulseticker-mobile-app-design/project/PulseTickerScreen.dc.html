@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/broadsheet-2b2ece3b-c793-4bd2-9799-8a58525046c2/styles.css">
+<script src="_ds/broadsheet-2b2ece3b-c793-4bd2-9799-8a58525046c2/_ds_bundle.js"></script>
+<style>
+@keyframes ptPulseRing { 0%{ transform:scale(0.6); opacity:0.85; } 70%{ transform:scale(2.6); opacity:0; } 100%{ transform:scale(2.6); opacity:0; } }
+@keyframes ptBlink { 0%,100%{ opacity:1; } 50%{ opacity:0.3; } }
+</style>
+</helmet>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ isDark }}" hint-size="402px,874px">
+  <div dir="{{ dir }}" style="height:100%;display:flex;flex-direction:column;background:{{ vars.bg }};color:{{ vars.text }};font-family:'Source Serif 4',serif;padding-top:54px;box-sizing:border-box;overflow:hidden">
+
+    <sc-if value="{{ isListScreen }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 20px 12px">
+        <div style="font-weight:600;font-size:20px;letter-spacing:-0.02em">PulseTicker</div>
+        <div style="display:flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:20px;background:{{ vars.surface2 }}">
+          <span style="width:7px;height:7px;border-radius:50%;background:{{ statusDotColor }};display:inline-block;animation:{{ statusDotAnim }}"></span>
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.02em">{{ statusLabel }}</span>
+        </div>
+      </div>
+
+      <sc-if value="{{ isReconnecting }}">
+        <div style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 20px;background:{{ vars.surface2 }};font-size:12px;color:{{ vars.textMuted }}">
+          <span>{{ t.reconnBanner }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isOffline }}">
+        <div style="flex:none;display:flex;flex-direction:column;gap:8px;padding:16px 20px;background:{{ vars.surface2 }}">
+          <div style="font-weight:600;font-size:14px">{{ t.noConnTitle }}</div>
+          <div style="font-size:12px;color:{{ vars.textMuted }};line-height:1.5">{{ t.noConnBody }}</div>
+          <button class="btn btn-primary" style="align-self:flex-start;margin-top:4px" onClick="{{ onRetryClick }}">{{ t.retry }}</button>
+        </div>
+      </sc-if>
+
+      <div style="flex:1;overflow:auto;opacity:{{ listOpacity }}">
+        <sc-for list="{{ coinsView }}" as="coin" hint-placeholder-count="6">
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid {{ vars.divider }};cursor:pointer" onClick="{{ coin.onClick }}">
+            <div style="width:36px;height:36px;border-radius:50%;background:{{ vars.surface2 }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:none">{{ coin.symbol }}</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+              <div style="font-weight:600;font-size:15px">{{ coin.symbol }}</div>
+              <div style="font-size:12px;color:{{ vars.textMuted }}">{{ coin.name }}</div>
+            </div>
+            <svg width="64" height="26" viewBox="0 0 64 26" style="flex:none">
+              <polyline points="{{ coin.sparkLine }}" fill="none" stroke="{{ coin.lineColor }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none">
+              <div style="font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate">{{ coin.priceFmt }}</div>
+              <div style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:8px;direction:ltr;unicode-bidi:isolate;background:{{ coin.tagBg }};color:{{ coin.tagText }}">{{ coin.changeFmt }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDetailScreen }}">
+      <div style="flex:none;display:flex;align-items:center;gap:10px;padding:8px 16px 4px">
+        <button style="background:transparent;border:none;font-size:22px;color:{{ vars.text }};cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0" onClick="{{ onBackClick }}">{{ chevron }}</button>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:16px">{{ selected.symbol }}</div>
+          <div style="font-size:11px;color:{{ vars.textMuted }}">{{ selected.name }}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px">
+          <span style="width:6px;height:6px;border-radius:50%;background:{{ statusDotColor }}"></span>
+          <span style="font-size:10px;color:{{ vars.textMuted }}">{{ statusLabel }}</span>
+        </div>
+      </div>
+
+      <div style="flex:1;overflow:auto;padding:4px 20px 24px">
+        <div style="font-weight:600;font-size:38px;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;margin-top:8px">{{ selected.priceFmt }}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+          <span style="font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;direction:ltr;unicode-bidi:isolate;background:{{ selected.tagBg }};color:{{ selected.tagText }}">{{ selected.changeFmt }}</span>
+          <span style="font-size:11px;color:{{ vars.textMuted }};text-transform:uppercase;letter-spacing:0.06em">{{ t.change24h }}</span>
+        </div>
+
+        <div style="position:relative;margin-top:20px;height:140px">
+          <svg width="100%" height="140" viewBox="0 0 300 140" preserveAspectRatio="none" style="display:block">
+            <polygon points="{{ chart.area }}" fill="{{ selected.lineColor }}" opacity="0.12"></polygon>
+            <polyline points="{{ chart.line }}" fill="none" stroke="{{ selected.lineColor }}" stroke-width="2"></polyline>
+          </svg>
+          <div style="position:absolute;width:8px;height:8px;border-radius:50%;background:{{ selected.lineColor }};left:calc({{ chart.lastX }} / 300 * 100%);top:calc({{ chart.lastY }} / 140 * 100%);transform:translate(-4px,-4px)"></div>
+          <div style="position:absolute;width:8px;height:8px;border-radius:50%;background:{{ selected.lineColor }};left:calc({{ chart.lastX }} / 300 * 100%);top:calc({{ chart.lastY }} / 140 * 100%);transform:translate(-4px,-4px);animation:ptPulseRing 1.6s ease-out infinite"></div>
+        </div>
+
+        <div style="margin-top:24px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:{{ vars.textMuted }};margin-bottom:8px">{{ t.orderBook }}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div>
+              <div style="font-size:10px;color:{{ vars.textMuted }};margin-bottom:4px">{{ t.bids }}</div>
+              <sc-for list="{{ bidsRows }}" as="row" hint-placeholder-count="5">
+                <div style="position:relative;display:flex;justify-content:space-between;padding:3px 6px;font-size:11px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;border-radius:3px;overflow:hidden">
+                  <div style="position:absolute;inset:0;background:{{ vars.up }};opacity:0.10;width:{{ row.pct }}%"></div>
+                  <span style="position:relative;color:{{ vars.up }}">{{ row.priceFmt }}</span>
+                  <span style="position:relative;color:{{ vars.textMuted }}">{{ row.size }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div>
+              <div style="font-size:10px;color:{{ vars.textMuted }};margin-bottom:4px">{{ t.asks }}</div>
+              <sc-for list="{{ asksRows }}" as="row" hint-placeholder-count="5">
+                <div style="position:relative;display:flex;justify-content:space-between;padding:3px 6px;font-size:11px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;border-radius:3px;overflow:hidden">
+                  <div style="position:absolute;inset:0;background:{{ vars.down }};opacity:0.10;width:{{ row.pct }}%"></div>
+                  <span style="position:relative;color:{{ vars.down }}">{{ row.priceFmt }}</span>
+                  <span style="position:relative;color:{{ vars.textMuted }}">{{ row.size }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:{{ vars.textMuted }};margin-bottom:8px">{{ t.converter }}</div>
+          <div style="display:flex;flex-direction:column;gap:8px;background:{{ vars.surface2 }};border-radius:10px;padding:12px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:12px;font-weight:600;color:{{ vars.textMuted }};width:44px;flex:none">{{ selected.symbol }}</span>
+              <input class="input" type="number" step="any" inputMode="decimal" style="flex:1;direction:ltr;text-align:{{ numAlign }}" value="{{ converterCryptoVal }}" onChange="{{ onConverterCryptoChange }}"></input>
+            </div>
+            <div style="display:flex;justify-content:center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="opacity:0.5"><path d="M7 10L12 15L17 10" stroke="{{ vars.textMuted }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:12px;font-weight:600;color:{{ vars.textMuted }};width:44px;flex:none">{{ currency }}</span>
+              <input class="input" type="number" step="any" inputMode="decimal" style="flex:1;direction:ltr;text-align:{{ numAlign }}" value="{{ converterFiatVal }}" onChange="{{ onConverterFiatChange }}"></input>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" style="margin-top:24px" onClick="{{ onSetAlertClick }}">{{ t.setAlert }}</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isAlertsScreen }}">
+      <div style="flex:none;padding:8px 20px 4px">
+        <div style="font-weight:600;font-size:18px">{{ t.alertsTitle }}</div>
+      </div>
+      <div style="flex:1;overflow:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:24px">
+        <form onSubmit="{{ submitAlert }}" style="display:flex;flex-direction:column;gap:12px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:{{ vars.textMuted }}">{{ t.newAlert }}</div>
+          <div class="field">
+            <label>{{ t.coinLabel }}</label>
+            <select class="input" value="{{ draftCoin }}" onChange="{{ onDraftCoinChange }}">
+              <sc-for list="{{ draftCoinOptions }}" as="c" hint-placeholder-count="8">
+                <option value="{{ c.symbol }}">{{ c.symbol }} — {{ c.name }}</option>
+              </sc-for>
+            </select>
+          </div>
+          <div class="field">
+            <label>{{ t.directionLabel }}</label>
+            <div class="seg">
+              <label class="seg-opt"><input type="radio" name="alertDir" value="above" checked="{{ draftDirAbove }}" onChange="{{ onDraftDirChange }}"></input>{{ t.above }}</label>
+              <label class="seg-opt"><input type="radio" name="alertDir" value="below" checked="{{ draftDirBelow }}" onChange="{{ onDraftDirChange }}"></input>{{ t.below }}</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>{{ t.thresholdLabel }}</label>
+            <input class="input" type="number" step="0.01" placeholder="0.00" value="{{ draftThreshold }}" onChange="{{ onDraftThresholdChange }}"></input>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">{{ t.save }}</button>
+        </form>
+
+        <div>
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:{{ vars.textMuted }};margin-bottom:8px">{{ t.activeAlerts }}</div>
+          <sc-if value="{{ hasAlerts }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ alertsView }}" as="a" hint-placeholder-count="2">
+                <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px">
+                  <div style="display:flex;flex-direction:column;gap:2px">
+                    <div style="font-weight:600;font-size:13px">{{ a.coin }}</div>
+                    <div style="font-size:11px;color:{{ vars.textMuted }};direction:ltr;unicode-bidi:isolate">{{ a.dirLabel }} {{ a.thresholdFmt }}</div>
+                  </div>
+                  <button style="background:transparent;border:none;color:{{ vars.textMuted }};cursor:pointer;font-size:15px;width:28px;height:28px" onClick="{{ a.onDelete }}">✕</button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noAlerts }}">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 16px;text-align:center">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="opacity:0.4">
+                <path d="M12 3C9.8 3 8 4.8 8 7V10.5C8 12 7.4 13.4 6.4 14.5L5.5 15.5H18.5L17.6 14.5C16.6 13.4 16 12 16 10.5V7C16 4.8 14.2 3 12 3Z" stroke="{{ vars.textMuted }}" stroke-width="1.6" stroke-linejoin="round"></path>
+                <path d="M9.5 18A2.5 2.5 0 0 0 14.5 18" stroke="{{ vars.textMuted }}" stroke-width="1.6"></path>
+                <path d="M3 3L21 21" stroke="{{ vars.textMuted }}" stroke-width="1.6"></path>
+              </svg>
+              <div style="font-weight:600;font-size:14px">{{ t.emptyTitle }}</div>
+              <div style="font-size:12px;color:{{ vars.textMuted }};max-width:220px">{{ t.emptyBody }}</div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSettingsScreen }}">
+      <div style="flex:none;padding:8px 20px 4px">
+        <div style="font-weight:600;font-size:18px">{{ t.settingsTitle }}</div>
+      </div>
+      <div style="flex:1;overflow:auto;padding:12px 20px 24px;display:flex;flex-direction:column;gap:24px">
+        <div class="field">
+          <label>{{ t.themeLabel }}</label>
+          <div class="seg">
+            <label class="seg-opt"><input type="radio" name="themeSel" value="light" checked="{{ themeIsLight }}" onChange="{{ handleThemeChange }}"></input>{{ t.light }}</label>
+            <label class="seg-opt"><input type="radio" name="themeSel" value="dark" checked="{{ themeIsDark }}" onChange="{{ handleThemeChange }}"></input>{{ t.dark }}</label>
+            <label class="seg-opt"><input type="radio" name="themeSel" value="system" checked="{{ themeIsSystem }}" onChange="{{ handleThemeChange }}"></input>{{ t.system }}</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>{{ t.currencyLabel }}</label>
+          <select class="input" value="{{ currency }}" onChange="{{ handleCurrencyChange }}">
+            <option value="USD">USD — US Dollar</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="GBP">GBP — British Pound</option>
+            <option value="AED">AED — UAE Dirham</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>{{ t.languageLabel }}</label>
+          <div class="seg">
+            <label class="seg-opt"><input type="radio" name="langSel" value="en" checked="{{ langIsEn }}" onChange="{{ handleLangChange }}"></input>{{ t.english }}</label>
+            <label class="seg-opt"><input type="radio" name="langSel" value="ar" checked="{{ langIsAr }}" onChange="{{ handleLangChange }}"></input>{{ t.arabic }}</label>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showTabBar }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:none;display:flex;justify-content:space-around;align-items:center;padding:10px 0 8px;border-top:1px solid {{ vars.divider }};background:{{ vars.surface }}">
+        <button style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;cursor:pointer;color:{{ homeColor }}" onClick="{{ goHome }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 11L12 4L20 11V19A1 1 0 0 1 19 20H15V14H9V20H5A1 1 0 0 1 4 19Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
+          {{ t.home }}
+        </button>
+        <button style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;cursor:pointer;color:{{ alertsColor }}" onClick="{{ goAlerts }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3C9.8 3 8 4.8 8 7V10.5C8 12 7.4 13.4 6.4 14.5L5.5 15.5H18.5L17.6 14.5C16.6 13.4 16 12 16 10.5V7C16 4.8 14.2 3 12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M9.5 18A2.5 2.5 0 0 0 14.5 18" stroke="currentColor" stroke-width="1.6"></path></svg>
+          {{ t.alertsTab }}
+        </button>
+        <button style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;cursor:pointer;color:{{ settingsColor }}" onClick="{{ goSettings }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"></circle><path d="M12 2V5M12 19V22M4.2 4.2L6.3 6.3M17.7 17.7L19.8 19.8M2 12H5M19 12H22M4.2 19.8L6.3 17.7M17.7 6.3L19.8 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+          {{ t.settingsTab }}
+        </button>
+      </div>
+    </sc-if>
+  </div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { draftCoin: null, draftDir: 'above', draftThreshold: '', converterCrypto: '1', converterFiat: null };
+
+  T = {
+    en: { live:'Live', reconnecting:'Reconnecting', offline:'Offline', noConnTitle:'No Connection', noConnBody:'Could not reach the live pricing feed. Showing last known prices.', retry:'Retry', reconnBanner:'Reconnecting to live data…', change24h:'24H', home:'Home', alertsTab:'Alerts', settingsTab:'Settings', setAlert:'Set Alert', orderBook:'Order Book', bids:'Bids', asks:'Asks', converter:'Converter', alertsTitle:'Price Alerts', newAlert:'New Alert', coinLabel:'Coin', directionLabel:'Direction', above:'Above', below:'Below', thresholdLabel:'Target price', save:'Save Alert', activeAlerts:'Active Alerts', emptyTitle:'No active alerts', emptyBody:'Create one above to get notified.', settingsTitle:'Settings', themeLabel:'Theme', light:'Light', dark:'Dark', system:'System', currencyLabel:'Currency', languageLabel:'Language', english:'English', arabic:'العربية' },
+    ar: { live:'مباشر', reconnecting:'إعادة الاتصال', offline:'غير متصل', noConnTitle:'لا يوجد اتصال', noConnBody:'تعذر الاتصال بخدمة التسعير المباشر. آخر الأسعار المعروفة معروضة.', retry:'إعادة المحاولة', reconnBanner:'إعادة الاتصال بالبيانات المباشرة…', change24h:'24 ساعة', home:'الرئيسية', alertsTab:'التنبيهات', settingsTab:'الإعدادات', setAlert:'تعيين تنبيه', orderBook:'دفتر الطلبات', bids:'شراء', asks:'بيع', converter:'محول العملات', alertsTitle:'تنبيهات السعر', newAlert:'تنبيه جديد', coinLabel:'العملة', directionLabel:'الاتجاه', above:'أعلى من', below:'أدنى من', thresholdLabel:'السعر المستهدف', save:'حفظ التنبيه', activeAlerts:'التنبيهات النشطة', emptyTitle:'لا توجد تنبيهات نشطة', emptyBody:'أنشئ تنبيهًا أعلاه لتصلك إشعارات.', settingsTitle:'الإعدادات', themeLabel:'المظهر', light:'فاتح', dark:'داكن', system:'النظام', currencyLabel:'العملة المعروضة', languageLabel:'اللغة', english:'English', arabic:'العربية' }
+  };
+
+  fmtPrice(v, currency) {
+    try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', minimumFractionDigits: v < 10 ? 4 : 2, maximumFractionDigits: v < 10 ? 4 : 2 }).format(v); }
+    catch (e) { return '$' + v.toFixed(2); }
+  }
+  fmtChange(v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + '%'; }
+
+  sparkPath(history, w, h) {
+    if (!history || history.length < 2) return { line: '', lastX: w, lastY: h / 2 };
+    const min = Math.min(...history), max = Math.max(...history);
+    const range = (max - min) || 1;
+    const step = w / (history.length - 1);
+    const pts = history.map((v, i) => [i * step, h - ((v - min) / range) * h]);
+    return { line: pts.map(p => p.join(',')).join(' '), lastX: pts[pts.length - 1][0], lastY: pts[pts.length - 1][1] };
+  }
+
+  chartData(history, w, h, pad) {
+    if (!history || history.length < 2) return { line: '', area: '', lastX: 0, lastY: h / 2 };
+    const min = Math.min(...history), max = Math.max(...history);
+    const range = (max - min) || 1;
+    const usableH = h - pad * 2;
+    const step = w / (history.length - 1);
+    const pts = history.map((v, i) => [i * step, pad + usableH - ((v - min) / range) * usableH]);
+    const line = pts.map(p => p.join(',')).join(' ');
+    const area = `0,${h} ` + pts.map(p => p.join(',')).join(' ') + ` ${w},${h}`;
+    return { line, area, lastX: pts[pts.length - 1][0], lastY: pts[pts.length - 1][1] };
+  }
+
+  orderBookRows(price) {
+    const rows = [];
+    for (let i = 1; i <= 5; i++) {
+      const delta = price * 0.0006 * i;
+      rows.push({ delta, size: +(Math.random() * 3 + 0.2).toFixed(3) });
+    }
+    return rows;
+  }
+
+  renderVals() {
+    const p = this.props;
+    const theme = p.theme === 'light' ? 'light' : 'dark';
+    const isDark = theme === 'dark';
+    const lang = p.lang === 'ar' ? 'ar' : 'en';
+    const dir = lang === 'ar' ? 'rtl' : 'ltr';
+    const t = this.T[lang];
+    const connectionStatus = p.connectionStatus || 'live';
+    const currency = p.currency || 'USD';
+    const interactive = p.interactive !== false;
+
+    const vars = isDark ? {
+      bg: '#161514', surface: '#232120', surface2: '#2d2b2a', text: '#f8f4f4', textMuted: '#a8a3a3',
+      divider: 'rgba(248,244,244,0.10)', up: '#62c5ee', down: '#ff90b1',
+      tagUpBg: '#0a303e', tagUpText: '#99e0ff', tagDownBg: '#4b1528', tagDownText: '#ffc0d0',
+      chipDot: { live: '#62c5ee', reconnecting: '#ff90b1', offline: '#7d7979' },
+    } : {
+      bg: '#f3f2f2', surface: '#ffffff', surface2: '#eae7e7', text: '#201e1d', textMuted: '#7d7979',
+      divider: 'rgba(32,30,29,0.12)', up: '#006786', down: '#aa0b56',
+      tagUpBg: '#e9f8ff', tagUpText: '#004961', tagDownBg: '#fff1f4', tagDownText: '#790e3d',
+      chipDot: { live: '#0088b0', reconnecting: '#d6006c', offline: '#9b9797' },
+    };
+
+    const chevron = dir === 'rtl' ? '›' : '‹';
+
+    const coinsView = (p.coins || []).map(c => {
+      const spark = this.sparkPath(c.history, 64, 26);
+      const up = c.change >= 0;
+      return {
+        ...c,
+        priceFmt: this.fmtPrice(c.price, currency),
+        changeFmt: this.fmtChange(c.change),
+        up, sparkLine: spark.line,
+        lineColor: up ? vars.up : vars.down,
+        tagBg: up ? vars.tagUpBg : vars.tagDownBg,
+        tagText: up ? vars.tagUpText : vars.tagDownText,
+        onClick: () => { if (interactive && p.onSelectCoin) p.onSelectCoin(c.symbol); },
+      };
+    });
+
+    const selected = coinsView.find(c => c.symbol === p.selectedSymbol) || coinsView[0];
+    let chart = { line: '', area: '', lastX: 0, lastY: 0 }, bidsRows = [], asksRows = [];
+    if (selected) {
+      chart = this.chartData(selected.history, 300, 140, 10);
+      const rawBids = this.orderBookRows(selected.price).map(r => ({ price: selected.price - r.delta, size: r.size }));
+      const rawAsks = this.orderBookRows(selected.price).map(r => ({ price: selected.price + r.delta, size: r.size }));
+      const maxSize = Math.max(...rawBids.map(r => r.size), ...rawAsks.map(r => r.size), 1);
+      bidsRows = rawBids.map(r => ({ priceFmt: this.fmtPrice(r.price, currency), size: r.size, pct: Math.round(r.size / maxSize * 100) }));
+      asksRows = rawAsks.map(r => ({ priceFmt: this.fmtPrice(r.price, currency), size: r.size, pct: Math.round(r.size / maxSize * 100) }));
+    }
+
+    const draftCoin = this.state.draftCoin || (p.coins && p.coins[0] && p.coins[0].symbol) || '';
+    const draftDir = this.state.draftDir || 'above';
+
+    const converterCryptoVal = this.state.converterCrypto;
+    const cryptoNum = parseFloat(converterCryptoVal) || 0;
+    const converterFiatVal = this.state.converterFiat !== null
+      ? this.state.converterFiat
+      : (selected ? +(cryptoNum * selected.price).toFixed(2) : 0);
+
+    const alertsView = (p.alerts || []).map(a => ({
+      ...a,
+      dirLabel: a.direction === 'above' ? t.above : t.below,
+      thresholdFmt: this.fmtPrice(a.threshold, currency),
+      onDelete: () => { if (interactive && p.onDeleteAlert) p.onDeleteAlert(a.id); },
+    }));
+
+    const isListScreen = p.screenType === 'list';
+    const isDetailScreen = p.screenType === 'detail';
+    const isAlertsScreen = p.screenType === 'alerts';
+    const isSettingsScreen = p.screenType === 'settings';
+
+    return {
+      isDark, dir, t, vars, chevron, currency,
+      isListScreen, isDetailScreen, isAlertsScreen, isSettingsScreen,
+      showTabBar: p.screenType !== 'detail',
+      isReconnecting: connectionStatus === 'reconnecting',
+      isOffline: connectionStatus === 'offline',
+      listOpacity: connectionStatus === 'offline' ? 0.55 : 1,
+      statusLabel: t[connectionStatus] || t.live,
+      statusDotColor: vars.chipDot[connectionStatus] || vars.chipDot.live,
+      statusDotAnim: connectionStatus === 'reconnecting' ? 'ptBlink 1.2s infinite' : 'none',
+      coinsView, selected, chart, bidsRows, asksRows,
+      draftCoinOptions: p.coins || [], draftCoin, draftDir,
+      draftDirAbove: draftDir === 'above', draftDirBelow: draftDir === 'below',
+      converterCryptoVal, converterFiatVal, numAlign: dir === 'rtl' ? 'left' : 'right',
+      onConverterCryptoChange: (e) => this.setState({ converterCrypto: e.target.value, converterFiat: null }),
+      onConverterFiatChange: (e) => {
+        const fiat = parseFloat(e.target.value) || 0;
+        const crypto = selected && selected.price ? fiat / selected.price : 0;
+        this.setState({ converterFiat: e.target.value, converterCrypto: crypto.toString() });
+      },
+      alertsView, hasAlerts: alertsView.length > 0, noAlerts: alertsView.length === 0,
+      themeIsLight: (p.themePref || theme) === 'light', themeIsDark: (p.themePref || theme) === 'dark', themeIsSystem: p.themePref === 'system',
+      langIsEn: lang === 'en', langIsAr: lang === 'ar',
+      homeColor: isListScreen ? vars.up : vars.textMuted,
+      alertsColor: isAlertsScreen ? vars.up : vars.textMuted,
+      settingsColor: isSettingsScreen ? vars.up : vars.textMuted,
+      onBackClick: () => { if (interactive && p.onBack) p.onBack(); },
+      onRetryClick: () => { if (interactive && p.onRetry) p.onRetry(); },
+      onSetAlertClick: () => { if (interactive && p.onNavigate) p.onNavigate('alerts'); },
+      goHome: () => { if (interactive && p.onNavigate) p.onNavigate('list'); },
+      goAlerts: () => { if (interactive && p.onNavigate) p.onNavigate('alerts'); },
+      goSettings: () => { if (interactive && p.onNavigate) p.onNavigate('settings'); },
+      onDraftCoinChange: (e) => this.setState({ draftCoin: e.target.value }),
+      onDraftDirChange: (e) => this.setState({ draftDir: e.target.value }),
+      onDraftThresholdChange: (e) => this.setState({ draftThreshold: e.target.value }),
+      submitAlert: (e) => {
+        e.preventDefault();
+        if (!interactive) return;
+        const th = parseFloat(this.state.draftThreshold);
+        if (!th || th <= 0) return;
+        if (p.onSaveAlert) p.onSaveAlert({ coin: draftCoin, direction: draftDir, threshold: th });
+        this.setState({ draftThreshold: '' });
+      },
+      handleThemeChange: (e) => { if (interactive && p.onThemeChange) p.onThemeChange(e.target.value); },
+      handleCurrencyChange: (e) => { if (interactive && p.onCurrencyChange) p.onCurrencyChange(e.target.value); },
+      handleLangChange: (e) => { if (interactive && p.onLangChange) p.onLangChange(e.target.value); },
+    };
+  }
+}
+</script>
+</body>
+</html>

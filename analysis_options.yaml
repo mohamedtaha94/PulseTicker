@@ -1,0 +1,49 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+    - "**/*.freezed.dart"
+    - "**/*.g.dart"
+    - lib/l10n/generated/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    # Disabled: this codebase deliberately names constructor parameters
+    # after the abstraction they inject (e.g. `tickerRepository`) while the
+    # backing field stays private (`_tickerRepository`), so DI call sites
+    # read as `Cubit(tickerRepository: getIt())` rather than a positional
+    # blob. An initializing formal would force the parameter itself to be
+    # private, breaking that.
+    prefer_initializing_formals: false
+    always_declare_return_types: true
+    avoid_print: true
+    avoid_dynamic_calls: true
+    avoid_empty_else: true
+    avoid_returning_null_for_void: true
+    avoid_types_as_parameter_names: true
+    cancel_subscriptions: true
+    close_sinks: true
+    prefer_const_constructors: true
+    prefer_const_constructors_in_immutables: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_locals: true
+    prefer_final_in_for_each: true
+    prefer_single_quotes: true
+    unawaited_futures: true
+    unnecessary_lambdas: true
+    unnecessary_this: true
+    use_key_in_widget_constructors: true
+    sort_child_properties_last: true
+    directives_ordering: true
